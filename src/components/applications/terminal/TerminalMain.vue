@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TerminalLine from '@/components/applications/terminal/TerminalLine.vue';
-import { nextTick, onBeforeMount, ref } from 'vue';
+import { computed, nextTick, onBeforeMount, ref } from 'vue';
 import { useHandleTerminalCommand } from '@/composables/terminal/useHandleTerminalCommand.ts';
 import { useInjectOrThrow } from '@/composables/helpers/useInjectOrThrow.ts';
 import type { RayDb } from 'ray-db-wrapper';
@@ -14,6 +14,7 @@ import { useTerminalStore } from '@/stores/terminal.ts';
 import { useBrowserStore } from '@/stores/browser.ts';
 import { useGetLSTerminalFontSize } from '@/composables/terminal/useGetLSTerminalFontSize.ts';
 import { useSetLSCommandCache } from '@/composables/terminal/useSetLSCommandCache.ts';
+import { useHandleTabCompletion } from '@/composables/terminal/useHandleTabCompletion.ts';
 
 const rayDb = useInjectOrThrow<RayDb>('rayDb');
 const windowId = useInjectOrThrow<string>('windowId');
@@ -54,7 +55,7 @@ async function onEnter(command: string) {
   if (commandObject instanceof Error) {
     lines.value.push({ line: commandObject.message, isPlain: true });
     lineIndexesOfErrorLines.value.push(lines.value.length - 1);
-  } else if (commandObject.command === 'cls') {
+  } else if (commandObject.command === 'clear') {
     lineIndexesOfErrorLines.value = [];
     await nextTick();
   }
@@ -88,6 +89,11 @@ async function onEnter(command: string) {
 
   pushEmptyLine();
   return commandObject;
+}
+
+const getCurrentLine = computed(() => lines.value[lines.value.length - 1]);
+function onTab() {
+  const completedLine = useHandleTabCompletion(rayDb, getCurrentLine.value, currentPath);
 }
 
 function onLineInput(value: string) {
@@ -177,7 +183,8 @@ const onMouseWheel = (event: WheelEvent) => {
       :line="line"
       :is-readonly="index < lines.length - 1"
       :is-error="lineIndexesOfErrorLines.includes(index)"
-      @enter-pressed="onEnter"
+      @enter-click="onEnter"
+      @tab-click="onTab"
       @on-input="onLineInput"
     />
   </div>

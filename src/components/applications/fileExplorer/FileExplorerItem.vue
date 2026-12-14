@@ -14,6 +14,7 @@ import type { RayDb } from 'ray-db-wrapper';
 import { useTaskbarStore } from '@/stores/taskbar.ts';
 import { useToastStore } from '@/stores/toast.ts';
 import { useGenerateImageThumbnail } from '@/composables/helpers/useGenerateImageThumbnail.ts';
+import { useGenerateFileThumbnail } from '@/composables/fileExplorer/useGenerateFileThumbnail.ts';
 
 const rayDb = useInjectOrThrow<RayDb>('rayDb');
 const windowId = useInjectOrThrow<string>('windowId');
@@ -25,23 +26,7 @@ const { fileSystemItem, filterByFileType, isSelected } = defineProps<{
 
 const thumbnailURL = ref<string | null>(null);
 
-onBeforeMount(async () => {
-  try {
-    if (!fileSystemItem.file) return;
-
-    const isImage = isImageType(fileSystemItem.file.type);
-    if (!isImage) return;
-
-    const fileItem = await rayDb.findOne<Item>('files', 'id', fileSystemItem.file.id);
-    if (fileItem.content.type !== 'file') return;
-
-    // const compressedThumbnail = await useGenerateImageThumbnail(fileItem.content.rawFile);
-    thumbnailURL.value = URL.createObjectURL(fileItem.content.rawFile);
-  } catch (e) {
-    console.error('could not find fileItem in RayDB for thumbnail creation');
-    thumbnailURL.value = null;
-  }
-});
+onBeforeMount(async () => await useGenerateFileThumbnail(rayDb, fileSystemItem, thumbnailURL));
 
 // Used to determine if this item should be disabled or not
 const currentFileItem = ref<Item | null>(null);

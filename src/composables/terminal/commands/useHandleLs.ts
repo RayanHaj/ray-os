@@ -4,15 +4,13 @@ import type { Item } from '@/types/itemTypes.ts';
 import type { Ref } from 'vue';
 import type { LineTerminal } from '@/types/terminalTypes.ts';
 
-export async function useHandleDir(
+export async function useHandleLs(
   rayDb: RayDb,
   currentPath: Ref<string[]>,
   lines: Ref<LineTerminal[]>,
 ) {
   const value = await useFileSystemLookup(rayDb, currentPath.value.join('/'));
-  if (value instanceof Error || !value?.children) {
-    return;
-  }
+  if (value instanceof Error || !value?.children) return;
 
   const childNames: Array<{ fileName: string; fileType: string }> = [];
   for (const child of value.children) {

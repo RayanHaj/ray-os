@@ -2,10 +2,10 @@ import { type CommandKeyword, commands, type LineTerminal } from '@/types/termin
 import type { RayDb } from 'ray-db-wrapper';
 import { useHandleCdDots } from '@/composables/terminal/commands/useHandleCdDots.ts';
 import { useHandleCd } from '@/composables/terminal/commands/useHandleCd.ts';
-import { useHandleCls } from '@/composables/terminal/commands/useHandleCls.ts';
+import { useHandleClear } from '@/composables/terminal/commands/useHandleClear.ts';
 import { useHandleHelp } from '@/composables/terminal/commands/useHandleHelp.ts';
 import { useHandleExit } from '@/composables/terminal/commands/useHandleExit.ts';
-import { useHandleDir } from '@/composables/terminal/commands/useHandleDir.ts';
+import { useHandleLs } from '@/composables/terminal/commands/useHandleLs.ts';
 import { useHandleMkdir } from '@/composables/terminal/commands/useHandleMkdir.ts';
 import { useHandleDel } from '@/composables/terminal/commands/useHandleDel.ts';
 import { useHandleStart } from '@/composables/terminal/commands/useHandleStart.ts';
@@ -62,8 +62,8 @@ async function handleCommand(
     case 'cd..':
       useHandleCdDots(currentPath);
       break;
-    case 'cls':
-      useHandleCls(lines);
+    case 'clear':
+      useHandleClear(lines);
       break;
     case 'help':
       useHandleHelp(lines);
@@ -71,8 +71,8 @@ async function handleCommand(
     case 'exit':
       useHandleExit(windowId);
       break;
-    case 'dir':
-      await useHandleDir(rayDb, currentPath, lines);
+    case 'ls':
+      await useHandleLs(rayDb, currentPath, lines);
       break;
     case 'mkdir':
       commandError = (await useHandleMkdir(rayDb, commandObject.value, currentPath, lines)) ?? null;

@@ -11,7 +11,7 @@ const { currentPath, line, isReadonly, isError, windowId } = defineProps<{
   windowId: string;
 }>();
 
-const emit = defineEmits(['enter-pressed', 'on-input']);
+const emit = defineEmits(['enter-click', 'tab-click', 'on-input']);
 
 const path = ref<string>('');
 const terminalLineRef = useTemplateRef('terminalLineRef');
@@ -46,8 +46,13 @@ function onEnter(event: KeyboardEvent) {
   const target = event.target as HTMLElement;
   if (target.textContent) {
     const command = target.textContent ?? '';
-    emit('enter-pressed', command);
+    emit('enter-click', command);
   }
+}
+
+function onTab(event: KeyboardEvent) {
+  const target = event.target as HTMLElement;
+  emit('tab-click');
 }
 
 const displayPath = computed(() => `PS ${path.value}>`);
@@ -88,6 +93,7 @@ defineExpose({
       contenteditable="true"
       @input="emit('on-input', ($event.target as HTMLElement).textContent ?? '')"
       @keydown.enter.prevent="onEnter($event)"
+      @keydown.tab.prevent="onTab($event)"
       @blur="
         async () => {
           await nextTick(() => {
